@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: portal-fragile
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Hemantabhusal/break-my-cluster-deploy.git
+    targetRevision: main
+    path: portal/overlays/fragile
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: portal-fragile
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,10 @@
+# Break My Cluster — Deployment Config
+
+GitOps configuration repository watched by Argo CD for [Break My Cluster](https://github.com/Hemantabhusal/break-my-cluster).
+
+## Layout
+
+- `portal/base/`: shared portal Deployment, Service and NetworkPolicy
+- `portal/overlays/fragile/`: single replica, no probes, no autoscaling (`portal-fragile`)
+- `portal/overlays/resilient/`: readiness/liveness probes and HPA 5–10 (`portal-resilient`)
+- `argocd/`: Argo CD Application manifests (App-of-Apps)

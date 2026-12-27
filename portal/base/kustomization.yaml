@@ -8,4 +8,4 @@ resources:
 
 images:
   - name: ghcr.io/hemantabhusal/break-my-cluster/portal
-    newTag: "8133cf7"
+    newTag: "b0c3504"

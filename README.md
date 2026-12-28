@@ -7,4 +7,5 @@ GitOps configuration repository watched by Argo CD for [Break My Cluster](https:
 - `portal/base/`: shared portal Deployment, Service and NetworkPolicy
 - `portal/overlays/fragile/`: single replica, no probes, no autoscaling (`portal-fragile`)
 - `portal/overlays/resilient/`: readiness/liveness probes and HPA 5–10 (`portal-resilient`)
+- `platform/monitoring/`: Prometheus, kube-state-metrics, Grafana and dashboards as code (`monitoring`)
 - `argocd/`: Argo CD Application manifests (App-of-Apps)

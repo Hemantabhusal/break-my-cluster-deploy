@@ -47,7 +47,7 @@ spec:
             - name: GAME_CONFIG_REPO_NAME
               value: "break-my-cluster-deploy"
             - name: GAME_FAULTY_IMAGE_TAG
-              value: "a42f8f1-faulty"
+              value: "342cade-faulty"
             - name: GAME_HOST_TOKEN
               valueFrom:
                 secretKeyRef:

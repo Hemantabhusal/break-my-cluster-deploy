@@ -10,4 +10,4 @@ configurations:
 
 images:
   - name: ghcr.io/hemantabhusal/break-my-cluster/portal
-    newTag: "a42f8f1"
+    newTag: "342cade"

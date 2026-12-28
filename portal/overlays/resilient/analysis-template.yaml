@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: portal-canary-check
+spec:
+  args:
+    - name: canary-hash
+  metrics:
+    - name: success-rate
+      interval: 10s
+      count: 4
+      failureLimit: 1
+      inconclusiveLimit: 2
+      successCondition: len(result) > 0 && result[0] >= 0.95
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            sum(rate(http_requests_total{namespace="portal-resilient", version="{{args.canary-hash}}", route=~"/|/result", code!~"5.."}[30s]))
+            /
+            sum(rate(http_requests_total{namespace="portal-resilient", version="{{args.canary-hash}}", route=~"/|/result"}[30s]))
+    - name: p95-latency-ms
+      interval: 10s
+      count: 4
+      failureLimit: 1
+      inconclusiveLimit: 2
+      successCondition: len(result) > 0 && result[0] <= 1000
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            1000 * histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="portal-resilient", version="{{args.canary-hash}}", route=~"/|/result"}[30s])))

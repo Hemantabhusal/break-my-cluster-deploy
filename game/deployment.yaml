@@ -42,11 +42,23 @@ spec:
               value: "http://portal.portal-fragile.svc.cluster.local"
             - name: RESILIENT_PORTAL_URL
               value: "http://portal.portal-resilient.svc.cluster.local"
+            - name: GAME_CONFIG_REPO_OWNER
+              value: "Hemantabhusal"
+            - name: GAME_CONFIG_REPO_NAME
+              value: "break-my-cluster-deploy"
+            - name: GAME_FAULTY_IMAGE_TAG
+              value: "a42f8f1-faulty"
             - name: GAME_HOST_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: game-host-secret
                   key: host-token
+                  optional: true
+            - name: GAME_GIT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: game-host-secret
+                  key: git-token
                   optional: true
           readinessProbe:
             httpGet:

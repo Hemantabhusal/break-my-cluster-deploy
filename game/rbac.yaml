@@ -78,3 +78,29 @@ subjects:
   - kind: ServiceAccount
     name: game-server
     namespace: game
+---
+# Least-privilege RBAC: trigger immediate Argo CD refresh ONLY on portal-fragile and portal-resilient.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: game-server-argocd-refresh
+  namespace: argocd
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications"]
+    resourceNames: ["portal-fragile", "portal-resilient"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: game-server-argocd-refresh
+  namespace: argocd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: game-server-argocd-refresh
+subjects:
+  - kind: ServiceAccount
+    name: game-server
+    namespace: game

@@ -4,14 +4,8 @@ kind: Kustomization
 namespace: portal-fragile
 
 resources:
-  - ../../base
+  - deployment.yaml
   - ingress.yaml
 
-patches:
-  - patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: portal
-      spec:
-        replicas: 1
+components:
+  - ../../base

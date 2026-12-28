@@ -15,8 +15,8 @@ spec:
     server: https://kubernetes.default.svc
     namespace: portal-resilient
   ignoreDifferences:
-    - group: apps
-      kind: Deployment
+    - group: argoproj.io
+      kind: Rollout
       jsonPointers:
         - /spec/replicas
   syncPolicy:

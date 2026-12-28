@@ -4,9 +4,10 @@ kind: Kustomization
 namespace: portal-resilient
 
 resources:
-  - ../../base
+  - rollout.yaml
+  - analysis-template.yaml
   - hpa.yaml
   - ingress.yaml
 
-patches:
-  - path: probes-patch.yaml
+components:
+  - ../../base

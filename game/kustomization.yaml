@@ -8,4 +8,4 @@ resources:
 
 images:
   - name: ghcr.io/hemantabhusal/break-my-cluster/game
-    newTag: "342cade"
+    newTag: "78bdf23"

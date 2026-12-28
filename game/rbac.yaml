@@ -52,3 +52,29 @@ subjects:
   - kind: ServiceAccount
     name: game-server
     namespace: game
+---
+# Least-privilege RBAC: scale ONLY loadgen-fragile and loadgen-resilient in namespace game.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: game-server-loadgen-scaler
+  namespace: game
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    resourceNames: ["loadgen-fragile", "loadgen-resilient"]
+    verbs: ["get", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: game-server-loadgen-scaler
+  namespace: game
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: game-server-loadgen-scaler
+subjects:
+  - kind: ServiceAccount
+    name: game-server
+    namespace: game

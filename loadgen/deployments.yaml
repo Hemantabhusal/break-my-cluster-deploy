@@ -1,0 +1,171 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen-fragile
+  namespace: game
+  labels:
+    app: loadgen-fragile
+    app.kubernetes.io/part-of: break-my-cluster
+spec:
+  # Always 0 in Git; Argo CD ignores /spec/replicas so the game server controls rushes.
+  replicas: 0
+  selector:
+    matchLabels:
+      app: loadgen-fragile
+  template:
+    metadata:
+      labels:
+        app: loadgen-fragile
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 12345
+        runAsGroup: 12345
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: k6
+          image: grafana/k6:1.7.1
+          imagePullPolicy: IfNotPresent
+          args: ["run", "/scripts/rush.js"]
+          env:
+            - name: TARGET_URL
+              value: "http://portal.portal-fragile.svc.cluster.local"
+            - name: VUS
+              value: "24"
+            - name: DURATION
+              value: "60s"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 400m
+              memory: 192Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: scripts
+          configMap:
+            name: loadgen-scripts
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen-resilient
+  namespace: game
+  labels:
+    app: loadgen-resilient
+    app.kubernetes.io/part-of: break-my-cluster
+spec:
+  # Always 0 in Git; identical k6 script and limits to loadgen-fragile for a fair comparison.
+  replicas: 0
+  selector:
+    matchLabels:
+      app: loadgen-resilient
+  template:
+    metadata:
+      labels:
+        app: loadgen-resilient
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 12345
+        runAsGroup: 12345
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: k6
+          image: grafana/k6:1.7.1
+          imagePullPolicy: IfNotPresent
+          args: ["run", "/scripts/rush.js"]
+          env:
+            - name: TARGET_URL
+              value: "http://portal.portal-resilient.svc.cluster.local"
+            - name: VUS
+              value: "24"
+            - name: DURATION
+              value: "60s"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 400m
+              memory: 192Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: scripts
+          configMap:
+            name: loadgen-scripts
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen-background
+  namespace: game
+  labels:
+    app: loadgen-background
+    app.kubernetes.io/part-of: break-my-cluster
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loadgen-background
+  template:
+    metadata:
+      labels:
+        app: loadgen-background
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 12345
+        runAsGroup: 12345
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: k6
+          image: grafana/k6:1.7.1
+          imagePullPolicy: IfNotPresent
+          args: ["run", "/scripts/background.js"]
+          env:
+            - name: TARGET_URL
+              value: "http://portal.portal-resilient.svc.cluster.local"
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: scripts
+          configMap:
+            name: loadgen-scripts

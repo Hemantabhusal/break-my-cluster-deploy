@@ -8,4 +8,4 @@ resources:
 
 images:
   - name: ghcr.io/hemantabhusal/break-my-cluster/game
-    newTag: "dev"
+    newTag: "fba36dd"
